@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADF Rank Structure Explorer</title>
+<style>
+  :root{
+    --army: #2F6B3A;
+    --army-dark: #234f2b;
+    --navy: #4A4F55;
+    --navy-dark: #383c41;
+    --airforce: #1F5C8B;
+    --airforce-dark: #16456a;
+    --bg-current: var(--army);
+    --bg-current-dark: var(--army-dark);
+    --card-bg: #ffffff;
+    --card-text: #1c2024;
+    --card-subtext: #565d66;
+    --focus-ring: #ffffff;
+  }
+
+  *, *::before, *::after{ box-sizing: border-box; }
+
+  html, body{
+    margin:0;
+    padding:0;
+  }
+
+  body{
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: linear-gradient(160deg, var(--bg-current) 0%, var(--bg-current-dark) 100%);
+    transition: background 300ms ease;
+    min-height: 100vh;
+    color: #ffffff;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .app{
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 20px 40px;
+  }
+
+  header{
+    text-align:center;
+    margin-bottom: 22px;
+  }
+
+  header h1{
+    font-size: clamp(1.35rem, 2.6vw, 1.9rem);
+    margin: 0 0 6px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+
+  header p{
+    margin: 0;
+    font-size: 0.98rem;
+    color: rgba(255,255,255,0.92);
+    max-width: 620px;
+    margin: 0 auto;
+    line-height: 1.45;
+  }
+
+  /* Tabs */
+  .tabs{
+    display:flex;
+    justify-content:center;
+    gap: 6px;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 999px;
+    padding: 5px;
+    max-width: 520px;
+    margin: 22px auto 30px;
+  }
+
+  .tab{
+    flex: 1 1 0;
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: #ffffff;
+    font-size: 0.95rem;
+    font-weight: 700;
+    padding: 10px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 200ms ease, color 200ms ease, box-shadow 200ms ease;
+    white-space: nowrap;
+  }
+
+  .tab:hover{
+    background: rgba(255,255,255,0.14);
+  }
+
+  .tab[aria-selected="true"]{
+    background: #ffffff;
+    color: var(--bg-current-dark);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+  }
+
+  .tab:focus-visible{
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  /* Cards */
+  .cards{
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 880px){
+    .cards{ grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media (max-width: 480px){
+    .cards{ grid-template-columns: 1fr; }
+  }
+
+  .card{
+    background: var(--card-bg);
+    color: var(--card-text);
+    border-radius: 14px;
+    padding: 18px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+    position: relative;
+    animation: cardIn 320ms ease both;
+    border-top: 5px solid var(--bg-current);
+    transition: border-color 300ms ease;
+  }
+
+  .card:nth-child(1){ animation-delay: 0ms; }
+  .card:nth-child(2){ animation-delay: 40ms; }
+  .card:nth-child(3){ animation-delay: 80ms; }
+  .card:nth-child(4){ animation-delay: 120ms; }
+
+  @keyframes cardIn{
+    from{ opacity: 0; transform: translateY(8px); }
+    to{ opacity: 1; transform: translateY(0); }
+  }
+
+  .card-top{
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+  }
+
+  .avatar{
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size: 1.4rem;
+    background: var(--bg-current);
+    color: #fff;
+    flex-shrink: 0;
+    transition: background 300ms ease;
+  }
+
+  .tier-chevrons{
+    display:flex;
+    gap: 3px;
+  }
+
+  .chevron{
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: #e2e5e9;
+  }
+
+  .chevron.filled{
+    background: var(--bg-current);
+    transition: background 300ms ease;
+  }
+
+  .rank-title{
+    font-size: 1.05rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin: 2px 0 0;
+  }
+
+  .rank-years{
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--card-subtext);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .flag-badge{
+    display:inline-flex;
+    align-items:center;
+    gap: 6px;
+    background: #FEF3C7;
+    color: #7A4E00;
+    border: 1px solid #F3D48C;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 5px 9px;
+    border-radius: 999px;
+    align-self: flex-start;
+  }
+
+  .civ-equiv{
+    background: #F1F5F3;
+    border: 1px dashed #B9C4BF;
+    border-radius: 10px;
+    padding: 10px 11px;
+    margin-top: 2px;
+  }
+
+  .civ-equiv .label{
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--card-subtext);
+    display:block;
+    margin-bottom: 3px;
+  }
+
+  .civ-equiv .value{
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--card-text);
+  }
+
+  .detail-row{
+    display:flex;
+    flex-direction: column;
+    gap: 1px;
+    font-size: 0.85rem;
+  }
+
+  .detail-row .k{
+    font-size: 0.68rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--card-subtext);
+  }
+
+  .detail-row .v{
+    color: var(--card-text);
+    line-height: 1.35;
+  }
+
+  .divider{
+    height: 1px;
+    background: #E7E9EC;
+    margin: 2px 0;
+  }
+
+  footer.note{
+    text-align:center;
+    margin-top: 26px;
+    font-size: 0.82rem;
+    color: rgba(255,255,255,0.85);
+    max-width: 640px;
+    margin-left:auto;
+    margin-right:auto;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .card, body{ animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header>
+    <h1>ADF Rank Structure Explorer</h1>
+    <p>Same four-tier ladder, three services. Rank titles differ, but responsibility and civilian equivalence follow the same pattern &mdash; rank does not equal civilian seniority.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Select a service">
+    <button class="tab" role="tab" id="tab-army" aria-controls="panel-cards" aria-selected="true" data-service="army">Army</button>
+    <button class="tab" role="tab" id="tab-navy" aria-controls="panel-cards" aria-selected="false" data-service="navy" tabindex="-1">Navy</button>
+    <button class="tab" role="tab" id="tab-airforce" aria-controls="panel-cards" aria-selected="false" data-service="airforce" tabindex="-1">Air Force</button>
+  </div>
+
+  <div class="cards" id="panel-cards" role="tabpanel" aria-live="polite"></div>
+
+  <footer class="note">Tip: the "operations manager" and "senior technical lead" tiers are where civilian job titles most understate ADF experience &mdash; look at the leadership span and decision authority, not the rank name.</footer>
+</div>
+
+<script>
+(function(){
+  var DATA = {
+    army: {
+      color: "#2F6B3A",
+      colorDark: "#234f2b",
+      icon: "🪖", /* military helmet */
+      ranks: [
+        { title: "Private", years: "0–2 yrs", leads: "Self only", decisions: "Executes orders", civ: "Entry-level operator" },
+        { title: "Corporal", years: "3–6 yrs", leads: "Team of ~4", decisions: "First-line calls", civ: "Team leader / shift supervisor" },
+        { title: "Sergeant", years: "7–12 yrs", leads: "Section of 10–30", decisions: "Ops planning + welfare", civ: "Operations manager", flag: "Sounds junior, isn't" },
+        { title: "Warrant Officer Class 2", years: "15+ yrs", leads: "Advises officers", decisions: "Technical authority", civ: "Senior technical lead" }
+      ]
+    },
+    navy: {
+      color: "#4A4F55",
+      colorDark: "#383c41",
+      icon: "⚓", /* anchor */
+      ranks: [
+        { title: "Able Seaman", years: "0–2 yrs", leads: "Self only", decisions: "Executes orders", civ: "Entry-level operator" },
+        { title: "Leading Seaman", years: "3–6 yrs", leads: "Small team", decisions: "First-line calls", civ: "Team leader / shift supervisor" },
+        { title: "Petty Officer", years: "7–12 yrs", leads: "Section/division", decisions: "Ops planning + welfare", civ: "Operations manager", flag: "Sounds junior, isn't" },
+        { title: "Warrant Officer", years: "15+ yrs", leads: "Advises officers", decisions: "Technical authority", civ: "Senior technical lead" }
+      ]
+    },
+    airforce: {
+      color: "#1F5C8B",
+      colorDark: "#16456a",
+      icon: "✈️", /* airplane */
+      ranks: [
+        { title: "Leading Aircraftman/woman", years: "0–2 yrs", leads: "Self only", decisions: "Executes orders", civ: "Entry-level operator" },
+        { title: "Corporal", years: "3–6 yrs", leads: "Small team", decisions: "First-line calls", civ: "Team leader / shift supervisor" },
+        { title: "Sergeant", years: "7–12 yrs", leads: "Section", decisions: "Ops planning + welfare", civ: "Operations manager", flag: "Sounds junior, isn't" },
+        { title: "Warrant Officer", years: "15+ yrs", leads: "Advises officers", decisions: "Technical authority", civ: "Senior technical lead" }
+      ]
+    }
+  };
+
+  var root = document.documentElement;
+  var cardsEl = document.getElementById("panel-cards");
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+
+  function renderCards(serviceKey){
+    var svc = DATA[serviceKey];
+    cardsEl.innerHTML = "";
+    svc.ranks.forEach(function(rank, idx){
+      var card = document.createElement("div");
+      card.className = "card";
+
+      var flagHtml = rank.flag
+        ? '<span class="flag-badge">⚠️ ' + rank.flag + '</span>'
+        : '';
+
+      var chevrons = "";
+      for (var i = 0; i < 4; i++){
+        chevrons += '<span class="chevron' + (i <= idx ? ' filled' : '') + '"></span>';
+      }
+
+      card.innerHTML =
+        '<div class="card-top">' +
+          '<div class="avatar" aria-hidden="true">' + svc.icon + '</div>' +
+          '<div class="tier-chevrons" aria-hidden="true">' + chevrons + '</div>' +
+        '</div>' +
+        (flagHtml ? flagHtml : '') +
+        '<div>' +
+          '<div class="rank-years">Tier ' + (idx + 1) + ' &middot; ' + rank.years + '</div>' +
+          '<div class="rank-title">' + rank.title + '</div>' +
+        '</div>' +
+        '<div class="civ-equiv">' +
+          '<span class="label">Civilian equivalent</span>' +
+          '<span class="value">' + rank.civ + '</span>' +
+        '</div>' +
+        '<div class="divider"></div>' +
+        '<div class="detail-row"><span class="k">Leads</span><span class="v">' + rank.leads + '</span></div>' +
+        '<div class="detail-row"><span class="k">Decisions</span><span class="v">' + rank.decisions + '</span></div>';
+
+      cardsEl.appendChild(card);
+    });
+  }
+
+  function activateService(serviceKey, focusTab){
+    var svc = DATA[serviceKey];
+    root.style.setProperty("--bg-current", svc.color);
+    root.style.setProperty("--bg-current-dark", svc.colorDark);
+
+    tabs.forEach(function(t){
+      var active = t.dataset.service === serviceKey;
+      t.setAttribute("aria-selected", active ? "true" : "false");
+      t.tabIndex = active ? 0 : -1;
+      if (active && focusTab) t.focus();
+    });
+
+    renderCards(serviceKey);
+  }
+
+  tabs.forEach(function(tab, i){
+    tab.addEventListener("click", function(){
+      activateService(tab.dataset.service, false);
+    });
+
+    tab.addEventListener("keydown", function(e){
+      var newIndex = null;
+      if (e.key === "ArrowRight" || e.key === "ArrowDown"){
+        newIndex = (i + 1) % tabs.length;
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp"){
+        newIndex = (i - 1 + tabs.length) % tabs.length;
+      } else if (e.key === "Home"){
+        newIndex = 0;
+      } else if (e.key === "End"){
+        newIndex = tabs.length - 1;
+      }
+      if (newIndex !== null){
+        e.preventDefault();
+        activateService(tabs[newIndex].dataset.service, true);
+      }
+    });
+  });
+
+  activateService("army", false);
+})();
+</script>
+
+</body>
+</html>
