@@ -37,7 +37,7 @@
   }
 
   .app{
-    max-width: 1100px;
+    max-width: 1180px;
     margin: 0 auto;
     padding: 28px 20px 40px;
   }
@@ -63,7 +63,7 @@
     line-height: 1.45;
   }
 
-  /* Tabs */
+  /* Primary tabs (service) */
   .tabs{
     display:flex;
     justify-content:center;
@@ -73,7 +73,7 @@
     border-radius: 999px;
     padding: 5px;
     max-width: 520px;
-    margin: 22px auto 30px;
+    margin: 22px auto 14px;
   }
 
   .tab{
@@ -106,11 +106,48 @@
     outline-offset: 2px;
   }
 
+  /* Secondary tabs (pathway) */
+  .subtabs{
+    display:flex;
+    justify-content:center;
+    gap: 8px;
+    margin: 0 auto 28px;
+  }
+
+  .subtab{
+    appearance: none;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+    padding: 7px 16px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(255,255,255,0.55);
+    background: transparent;
+    color: #ffffff;
+    transition: background 200ms ease, color 200ms ease, border-color 200ms ease;
+  }
+
+  .subtab:hover{
+    background: rgba(255,255,255,0.14);
+  }
+
+  .subtab[aria-selected="true"]{
+    background: #ffffff;
+    border-color: #ffffff;
+    color: var(--bg-current-dark);
+  }
+
+  .subtab:focus-visible{
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
   /* Cards */
   .cards{
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 16px;
+    grid-template-columns: repeat(var(--card-count, 4), 1fr);
+    gap: 14px;
     align-items: stretch;
   }
 
@@ -126,7 +163,7 @@
     background: var(--card-bg);
     color: var(--card-text);
     border-radius: 14px;
-    padding: 18px 16px 16px;
+    padding: 18px 15px 16px;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -141,6 +178,7 @@
   .card:nth-child(2){ animation-delay: 40ms; }
   .card:nth-child(3){ animation-delay: 80ms; }
   .card:nth-child(4){ animation-delay: 120ms; }
+  .card:nth-child(5){ animation-delay: 160ms; }
 
   @keyframes cardIn{
     from{ opacity: 0; transform: translateY(8px); }
@@ -154,13 +192,13 @@
   }
 
   .avatar{
-    width: 46px;
-    height: 46px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     display:flex;
     align-items:center;
     justify-content:center;
-    font-size: 1.4rem;
+    font-size: 1.3rem;
     background: var(--bg-current);
     color: #fff;
     flex-shrink: 0;
@@ -173,8 +211,8 @@
   }
 
   .chevron{
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 2px;
     background: #e2e5e9;
   }
@@ -185,14 +223,14 @@
   }
 
   .rank-title{
-    font-size: 1.05rem;
+    font-size: 1.0rem;
     font-weight: 800;
     line-height: 1.2;
     margin: 2px 0 0;
   }
 
   .rank-years{
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     font-weight: 600;
     color: var(--card-subtext);
     text-transform: uppercase;
@@ -206,11 +244,12 @@
     background: #FEF3C7;
     color: #7A4E00;
     border: 1px solid #F3D48C;
-    font-size: 0.74rem;
+    font-size: 0.72rem;
     font-weight: 700;
     padding: 5px 9px;
     border-radius: 999px;
     align-self: flex-start;
+    line-height: 1.25;
   }
 
   .civ-equiv{
@@ -222,7 +261,7 @@
   }
 
   .civ-equiv .label{
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -232,7 +271,7 @@
   }
 
   .civ-equiv .value{
-    font-size: 0.92rem;
+    font-size: 0.88rem;
     font-weight: 700;
     color: var(--card-text);
   }
@@ -241,11 +280,11 @@
     display:flex;
     flex-direction: column;
     gap: 1px;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
   }
 
   .detail-row .k{
-    font-size: 0.68rem;
+    font-size: 0.66rem;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -268,9 +307,10 @@
     margin-top: 26px;
     font-size: 0.82rem;
     color: rgba(255,255,255,0.85);
-    max-width: 640px;
+    max-width: 680px;
     margin-left:auto;
     margin-right:auto;
+    transition: opacity 150ms ease;
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -283,7 +323,7 @@
 <div class="app">
   <header>
     <h1>ADF Rank Structure Explorer</h1>
-    <p>Same four-tier ladder, three services. Rank titles differ, but responsibility and civilian equivalence follow the same pattern &mdash; rank does not equal civilian seniority.</p>
+    <p id="intro">Same tiered ladder, three services. Rank titles differ, but responsibility and civilian equivalence follow the same pattern &mdash; rank does not equal civilian seniority.</p>
   </header>
 
   <div class="tabs" role="tablist" aria-label="Select a service">
@@ -292,9 +332,14 @@
     <button class="tab" role="tab" id="tab-airforce" aria-controls="panel-cards" aria-selected="false" data-service="airforce" tabindex="-1">Air Force</button>
   </div>
 
+  <div class="subtabs" role="tablist" aria-label="Select a rank pathway">
+    <button class="subtab" role="tab" id="subtab-enlisted" aria-controls="panel-cards" aria-selected="true" data-pathway="enlisted">Enlisted &amp; NCO</button>
+    <button class="subtab" role="tab" id="subtab-officer" aria-controls="panel-cards" aria-selected="false" data-pathway="officer" tabindex="-1">Officer</button>
+  </div>
+
   <div class="cards" id="panel-cards" role="tabpanel" aria-live="polite"></div>
 
-  <footer class="note">Tip: the "operations manager" and "senior technical lead" tiers are where civilian job titles most understate ADF experience &mdash; look at the leadership span and decision authority, not the rank name.</footer>
+  <footer class="note" id="footerNote"></footer>
 </div>
 
 <script>
@@ -303,46 +348,79 @@
     army: {
       color: "#2F6B3A",
       colorDark: "#234f2b",
-      icon: "🪖", /* military helmet */
-      ranks: [
+      icon: "🪖",
+      enlisted: [
         { title: "Private", years: "0–2 yrs", leads: "Self only", decisions: "Executes orders", civ: "Entry-level operator" },
         { title: "Corporal", years: "3–6 yrs", leads: "Team of ~4", decisions: "First-line calls", civ: "Team leader / shift supervisor" },
         { title: "Sergeant", years: "7–12 yrs", leads: "Section of 10–30", decisions: "Ops planning + welfare", civ: "Operations manager", flag: "Sounds junior, isn't" },
         { title: "Warrant Officer Class 2", years: "15+ yrs", leads: "Advises officers", decisions: "Technical authority", civ: "Senior technical lead" }
+      ],
+      officer: [
+        { title: "Second Lieutenant", years: "0–2 yrs", leads: "Platoon under supervision (~30)", decisions: "Closely supervised, learning command", civ: "Graduate / management trainee" },
+        { title: "Lieutenant", years: "2–4 yrs", leads: "Platoon (~30)", decisions: "Unit-level tactical calls, growing autonomy", civ: "Junior manager" },
+        { title: "Captain", years: "4–10 yrs", leads: "Company sub-unit (~100)", decisions: "Staff officer / sub-unit command", civ: "Department manager" },
+        { title: "Major", years: "10–16 yrs", leads: "Company (~100–150)", decisions: "Resource + mission planning", civ: "Senior manager / general manager" },
+        { title: "Lieutenant Colonel", years: "16–22+ yrs", leads: "Battalion (500–1000+)", decisions: "Strategic-level command authority", civ: "Director-level / COO of a mid-size organisation", flag: "This is who most managers picture when they hear ‘Colonel’ — it took 15–20 years to get here" }
       ]
     },
     navy: {
       color: "#4A4F55",
       colorDark: "#383c41",
-      icon: "⚓", /* anchor */
-      ranks: [
+      icon: "⚓",
+      enlisted: [
         { title: "Able Seaman", years: "0–2 yrs", leads: "Self only", decisions: "Executes orders", civ: "Entry-level operator" },
         { title: "Leading Seaman", years: "3–6 yrs", leads: "Small team", decisions: "First-line calls", civ: "Team leader / shift supervisor" },
         { title: "Petty Officer", years: "7–12 yrs", leads: "Section/division", decisions: "Ops planning + welfare", civ: "Operations manager", flag: "Sounds junior, isn't" },
         { title: "Warrant Officer", years: "15+ yrs", leads: "Advises officers", decisions: "Technical authority", civ: "Senior technical lead" }
+      ],
+      officer: [
+        { title: "Acting Sub-Lieutenant", years: "0–2 yrs", leads: "Small team under supervision", decisions: "Closely supervised", civ: "Graduate / management trainee" },
+        { title: "Sub-Lieutenant", years: "2–4 yrs", leads: "Small division", decisions: "Growing autonomy", civ: "Junior manager" },
+        { title: "Lieutenant", years: "4–10 yrs", leads: "Department aboard ship", decisions: "Staff / department-level command", civ: "Department manager" },
+        { title: "Lieutenant Commander", years: "10–16 yrs", leads: "Larger department or small vessel", decisions: "Resource + mission planning", civ: "Senior manager / general manager" },
+        { title: "Commander", years: "16–22+ yrs", leads: "Ship's company (hundreds)", decisions: "Strategic-level command authority", civ: "Director-level / COO of a mid-size organisation", flag: "This is who most managers picture when they hear ‘Colonel’ — it took 15–20 years to get here" }
       ]
     },
     airforce: {
       color: "#1F5C8B",
       colorDark: "#16456a",
-      icon: "✈️", /* airplane */
-      ranks: [
+      icon: "✈️",
+      enlisted: [
         { title: "Leading Aircraftman/woman", years: "0–2 yrs", leads: "Self only", decisions: "Executes orders", civ: "Entry-level operator" },
         { title: "Corporal", years: "3–6 yrs", leads: "Small team", decisions: "First-line calls", civ: "Team leader / shift supervisor" },
         { title: "Sergeant", years: "7–12 yrs", leads: "Section", decisions: "Ops planning + welfare", civ: "Operations manager", flag: "Sounds junior, isn't" },
         { title: "Warrant Officer", years: "15+ yrs", leads: "Advises officers", decisions: "Technical authority", civ: "Senior technical lead" }
+      ],
+      officer: [
+        { title: "Pilot Officer", years: "0–2 yrs", leads: "Small team under supervision", decisions: "Closely supervised", civ: "Graduate / management trainee" },
+        { title: "Flying Officer", years: "2–4 yrs", leads: "Flight-level unit", decisions: "Growing autonomy", civ: "Junior manager" },
+        { title: "Flight Lieutenant", years: "4–10 yrs", leads: "Flight sub-unit (~100)", decisions: "Staff / sub-unit command", civ: "Department manager" },
+        { title: "Squadron Leader", years: "10–16 yrs", leads: "Squadron element (~100–150)", decisions: "Resource + mission planning", civ: "Senior manager / general manager" },
+        { title: "Wing Commander", years: "16–22+ yrs", leads: "Wing (500–1000+)", decisions: "Strategic-level command authority", civ: "Director-level / COO of a mid-size organisation", flag: "This is who most managers picture when they hear ‘Colonel’ — it took 15–20 years to get here" }
       ]
     }
   };
 
+  var FOOTNOTES = {
+    enlisted: "Tip: the “operations manager” and “senior technical lead” tiers are where civilian job titles most understate ADF experience — look at the leadership span and decision authority, not the rank name.",
+    officer: "Year ranges are illustrative approximations for training purposes, based on typical career-progression patterns — not an official ADF promotion timeline. Actual timing varies significantly by corps, category, and individual circumstances."
+  };
+
   var root = document.documentElement;
   var cardsEl = document.getElementById("panel-cards");
+  var footerEl = document.getElementById("footerNote");
   var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+  var subtabs = Array.prototype.slice.call(document.querySelectorAll(".subtab"));
 
-  function renderCards(serviceKey){
-    var svc = DATA[serviceKey];
+  var state = { service: "army", pathway: "enlisted" };
+
+  function renderCards(){
+    var svc = DATA[state.service];
+    var ranks = svc[state.pathway];
+    cardsEl.style.setProperty("--card-count", ranks.length);
     cardsEl.innerHTML = "";
-    svc.ranks.forEach(function(rank, idx){
+
+    ranks.forEach(function(rank, idx){
       var card = document.createElement("div");
       card.className = "card";
 
@@ -351,7 +429,7 @@
         : '';
 
       var chevrons = "";
-      for (var i = 0; i < 4; i++){
+      for (var i = 0; i < ranks.length; i++){
         chevrons += '<span class="chevron' + (i <= idx ? ' filled' : '') + '"></span>';
       }
 
@@ -375,47 +453,64 @@
 
       cardsEl.appendChild(card);
     });
+
+    footerEl.textContent = FOOTNOTES[state.pathway];
   }
 
-  function activateService(serviceKey, focusTab){
-    var svc = DATA[serviceKey];
+  function applyServiceColors(){
+    var svc = DATA[state.service];
     root.style.setProperty("--bg-current", svc.color);
     root.style.setProperty("--bg-current-dark", svc.colorDark);
-
-    tabs.forEach(function(t){
-      var active = t.dataset.service === serviceKey;
-      t.setAttribute("aria-selected", active ? "true" : "false");
-      t.tabIndex = active ? 0 : -1;
-      if (active && focusTab) t.focus();
-    });
-
-    renderCards(serviceKey);
   }
 
-  tabs.forEach(function(tab, i){
-    tab.addEventListener("click", function(){
-      activateService(tab.dataset.service, false);
+  function setTabGroupState(group, activeKey, dataAttr, focusActive){
+    group.forEach(function(el){
+      var active = el.dataset[dataAttr] === activeKey;
+      el.setAttribute("aria-selected", active ? "true" : "false");
+      el.tabIndex = active ? 0 : -1;
+      if (active && focusActive) el.focus();
     });
+  }
 
-    tab.addEventListener("keydown", function(e){
-      var newIndex = null;
-      if (e.key === "ArrowRight" || e.key === "ArrowDown"){
-        newIndex = (i + 1) % tabs.length;
-      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp"){
-        newIndex = (i - 1 + tabs.length) % tabs.length;
-      } else if (e.key === "Home"){
-        newIndex = 0;
-      } else if (e.key === "End"){
-        newIndex = tabs.length - 1;
-      }
-      if (newIndex !== null){
-        e.preventDefault();
-        activateService(tabs[newIndex].dataset.service, true);
-      }
+  function update(focusTarget){
+    applyServiceColors();
+    setTabGroupState(tabs, state.service, "service", focusTarget === "service");
+    setTabGroupState(subtabs, state.pathway, "pathway", focusTarget === "pathway");
+    renderCards();
+  }
+
+  function bindTabGroup(group, key){
+    group.forEach(function(el, i){
+      el.addEventListener("click", function(){
+        state[key] = el.dataset[key === "service" ? "service" : "pathway"];
+        update(null);
+      });
+
+      el.addEventListener("keydown", function(e){
+        var newIndex = null;
+        if (e.key === "ArrowRight" || e.key === "ArrowDown"){
+          newIndex = (i + 1) % group.length;
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp"){
+          newIndex = (i - 1 + group.length) % group.length;
+        } else if (e.key === "Home"){
+          newIndex = 0;
+        } else if (e.key === "End"){
+          newIndex = group.length - 1;
+        }
+        if (newIndex !== null){
+          e.preventDefault();
+          var target = group[newIndex];
+          state[key] = target.dataset[key === "service" ? "service" : "pathway"];
+          update(key);
+        }
+      });
     });
-  });
+  }
 
-  activateService("army", false);
+  bindTabGroup(tabs, "service");
+  bindTabGroup(subtabs, "pathway");
+
+  update(null);
 })();
 </script>
 
